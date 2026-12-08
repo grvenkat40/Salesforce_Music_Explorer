@@ -8,7 +8,7 @@ public with sharing class SpotifyTokenService {
             public Integer expires_in;
     }
 
-    //Search for the CACHED access Token in the Salesforce's Platform Cache.
+    //Search for the CACHE access Token in the Salesforce's Platform Cache.
     //Request for the access token from the Apex to Spotify server and store it in the local variable.
     public static String getAccessToken(){
         String cachedToken = (String) Cache.Org.get(CACHE_KEY);
@@ -50,6 +50,13 @@ public with sharing class SpotifyTokenService {
 
         return token.access_token;
 
+    }
+
+    public static void discardRejectedToken(String rejectedToken){
+        String cachedToken = (String) Cache.Org.get(CACHE_KEY);
+        if(cachedToken != null && cachedToken.equals(rejectedToken)){
+            Cache.Org.remove(CACHE_KEY);
+        }
     }
 
 }
