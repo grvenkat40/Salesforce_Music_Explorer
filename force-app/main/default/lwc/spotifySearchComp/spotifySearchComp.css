@@ -1,0 +1,49 @@
+.searchContainer {
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    padding: 12px;
+    background: white;
+}
+
+.searchInputs {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 2fr);
+    gap: 10px;
+}
+
+.btns {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.btns lightning-button {
+    --slds-c-buttton-border-radius : 2px;
+    --slds-c-button-color-background: #0176d3;
+    --slds-c-button-color-background-hover: #014486;
+    --slds-c-button-text-color: white;
+    --slds-c-button-text-color-hover: white;
+    --slds-c-button-spacing-inline-start: 1rem;
+    --slds-c-button-spacing-inline-end: 1rem;
+}
+
+.btns a {
+    padding-left: 16px;
+    border-left: 1px solid #ddd;
+    color: #167a38;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.btns a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .searchContainer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

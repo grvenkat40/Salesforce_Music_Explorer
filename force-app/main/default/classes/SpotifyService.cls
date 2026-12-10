@@ -150,6 +150,158 @@ public with sharing class SpotifyService {
         return album;
     }
 
+    //6 - Save Favourite Tracks by User ID in the User favourites and Favourite Track Objects
+    @AuraEnabled
+    public static string saveFavouriteTrack(SpotifyTrack track){
+        if(track == null || String.isBlank(track.spotifyTrackId)){
+            throw new AuraHandledException('First select a track to save in favourite.');
+        }
+        String spotifyTrackId = track.spotifyTrackId.trim();
+        Id userId = UserInfo.getUserId();
+        Id trackRecordId = findOrCreateFavouriteTrack(spotifyTrackId);
+        String favouriteKey = String.valueOf(UserId) + ':' + spotifyTrackId;
+        User_Favourite__c favourite = new User_Favourite__c(
+            User__c = userId,
+            Favourite_Track__c = trackRecordId,
+            Favourite_Key_c__c = favouriteKey 
+        );
+        Database.SaveResult result = Database.insert(favourite, false, AccessLevel.USER_MODE);
+        if (result.isSuccess()) {
+            return result.getId();
+        }
+
+        Database.Error error = result.getErrors()[0];
+        if(error.getStatusCode() == StatusCode.DUPLICATE_VALUE){
+            List<User_Favourite__c> existing = [
+                SELECT Id
+                FROM User_Favourite__c
+                WHERE Favourite_Key_c__c = :favouriteKey
+                    AND User__c = :userId
+                    AND Favourite_Track__c = :trackRecordId
+                WITH USER_MODE 
+                LIMIT 1
+            ];
+            if(!existing.isEmpty()){
+                return existing[0].Id;
+            }
+        }
+        throw new AuraHandledException(
+            'Could not save this favourite (' + error.getStatusCode() + ').'
+        );
+    }
+
+    //7 - THis method save the Favourite track by using track ID given by the above method SaveFavouriteTrack();
+    @AuraEnabled
+    public static string findOrCreateFavouriteTrack(String spotifyId){
+        Id existingId = findTrackID(spotifyId);
+        if(existingId != null){
+            return existingId;
+        }
+        String endPoint = 'callout:Spotify_API/v1/tracks/' + EncodingUtil.urlEncode(spotifyId.trim(),'UTF-8');
+        HttpResponse res = sendSpotifyGet(endPoint);
+        Map<String, Object> item = (Map<String, Object>) JSON.deserializeUntyped(res.getBody());
+        SpotifyTrack details = SpotifyTrack.fromSpotify(item);
+
+        if (String.isBlank(details.trackName)) {
+            throw new AuraHandledException('Spotify did not return a title for this track.');
+        }
+        Favourite_Track__c record = new Favourite_Track__c (
+            Name = details.trackName.left(80),
+            Album__c = details.albumName?.left(225),
+            Artist__c = details.artistName?.left(225),
+            Spotify_Track_Id__c = spotifyId,
+            Spotify_URL__c = details.spotifyUrl,
+            Preview_URL__c = details.previewUrl,
+            Image_URL__c = details.imageUrl
+        );
+        Database.SaveResult result = Database.insert(record, false, AccessLevel.USER_MODE);
+        if(result.isSuccess()){
+            return result.getId();
+        }
+        Database.Error error = result.getErrors()[0];
+        if (error.getStatusCode() == StatusCode.DUPLICATE_VALUE) {
+            existingId = findTrackId(spotifyId);
+            if (existingId != null) {
+                return existingId;
+            }
+        }
+
+        throw new AuraHandledException(
+            'Could not store the track (' + error.getStatusCode() + ').'
+        );
+    }
+
+    //8 - FInd the Track if any user already save that track in the Object
+    private static Id findTrackId(String spotifyId){
+        List<Favourite_Track__c> matches = [
+            SELECT Id
+            FROM Favourite_Track__c
+            WHERE Spotify_Track_Id__c = :spotifyId
+            WITH USER_MODE
+            LIMIT 1
+        ];
+        return matches.isEmpty() ? null : matches[0].Id;
+    }
+
+    //9 - get the Favourite Track lists based on the User Favourite record.
+    @AuraEnabled(cacheable =true)
+    public static List<SpotifyTrack> getFavourites(){
+        Id currUserId = UserInfo.getUserId();
+        List<SpotifyTrack> cards = new List<SpotifyTrack>();
+        for(User_Favourite__c fav : [
+            SELECT Id,Favourite_Track__r.Name,
+                Favourite_Track__r.Spotify_Track_Id__c,
+                Favourite_Track__r.Artist__c, 
+                Favourite_Track__r.Album__c,
+                Favourite_Track__r.Image_URL__c, 
+                Favourite_Track__r.Preview_URL__c,
+                Favourite_Track__r.Spotify_URL__c
+            FROM User_Favourite__c
+            WHERE User__c = :currUserId
+            WITH USER_MODE
+            ORDER BY CreatedDate DESC, Id DESC
+        ]){
+            Favourite_Track__c track = fav.Favourite_Track__r;
+            SpotifyTrack card = new SpotifyTrack();
+            card.favouriteId = fav.Id;
+            card.spotifyTrackId = track.Spotify_Track_Id__c;
+            card.trackName = track.Name;
+            card.artistName = track.Artist__c;
+            card.albumName = track.Album__c;
+            card.imageUrl  = track.Image_URL__c;
+            card.previewUrl = track.Preview_URL__c;
+            card.spotifyUrl = track.Spotify_URL__c;
+            cards.add(card);
+        }
+        return cards;
+    }
+
+    //10 - Remove a favourite track from the favourite list using favourite Id and userId
+    @AuraEnabled 
+    public static Boolean removeFavourite(Id favouriteId){
+        if(favouriteId == null){
+            throw new AuraHandledException('Select a favourite track to remove');
+        } 
+        Id currUserId = UserInfo.getUserId();
+        List<User_Favourite__c> matches = [
+            SELECT Id
+            FROM User_Favourite__c
+            WHERE Id = :favouriteId
+                AND User__c = :currUserId
+            WITH USER_MODE
+            LIMIT 1                
+        ];
+        if(matches.isEmpty()){
+            return false;
+        }
+        try{
+            delete as user matches;
+            return true;
+        }catch(DmlException e){
+            throw new AuraHandledException('Could not remove this favourite track');
+        }
+    }
+
     private static HttpResponse sendSpotifyGet(String apiEndPoint){
         HttpRequest request = new HttpRequest();
         request.setEndpoint(apiEndPoint);

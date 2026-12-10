@@ -8,6 +8,8 @@ public with sharing class SpotifyTrack {
     @AuraEnabled public String imageUrl {get; set;}
     @AuraEnabled public String previewUrl {get; set;}
     @AuraEnabled public String spotifyUrl {get; set;}
+
+    @AuraEnabled public Id favouriteId {get; set;}
     
     //This method handles each track separatly and returns a clear pretty JSON format structure to disply and easy accessable in the LWC.
     public static SpotifyTrack fromSpotify(Map<String, Object> item){

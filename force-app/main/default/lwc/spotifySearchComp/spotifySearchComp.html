@@ -1,0 +1,18 @@
+<template>
+    <div class="searchContainer">   
+        <div class="searchInputs">
+            <lightning-input type="search" label="Search Spotify"></lightning-input>
+            <lightning-combobox name="searchType" label="Search Type" value={value} options={options} onchange={handleChange}></lightning-combobox>
+        </div>
+        <div class="btns">
+            <lightning-button 
+              variant="base"
+              label="Search" 
+              onclick={handleSearch} 
+            ></lightning-button>
+
+            <a href="">Spotify</a>
+
+        </div>
+    </div>
+</template>

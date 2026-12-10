@@ -1,0 +1,21 @@
+<template>
+    <!-- TOP - Search Bar -->
+    <div class="topSpotifySearch">
+        <c-spotify-search-comp></c-spotify-search-comp>
+    </div>
+
+    <div class="middleSpotifyResults">
+        <lightning-layout multiple-rows>
+            <lightning-layout-item size="7" padding="around-small" small-device-size="3" medium-device-size="6" large-device-size="7">
+                <div class="custom-box">Track Results</div>
+            </lightning-layout-item>
+            <lightning-layout-item size="5" padding="around-small" small-device-size="3" medium-device-size="6" large-device-size="5">
+                <div class="custom-box">Artists / Albums</div>
+            </lightning-layout-item>
+        </lightning-layout>
+    </div>
+
+    <div class="buttomSongPlayer">
+        <h1>Song Playing....</h1>
+    </div>
+</template>
