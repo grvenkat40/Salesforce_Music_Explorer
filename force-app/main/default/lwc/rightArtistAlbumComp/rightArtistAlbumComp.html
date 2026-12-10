@@ -1,0 +1,12 @@
+<template>
+    <div class="rightComponent">
+        <lightning-tabset variant="vetical" active-tab-value="Artist">
+            <lightning-tab label="Artist" value="Artist">
+                <c-artist-base-comp artist-id = {artistId}></c-artist-base-comp>
+            </lightning-tab>
+            <lightning-tab label="Album" value="Album">
+                <c-album-base-comp album-id = {albumId}></c-album-base-comp>
+            </lightning-tab>
+        </lightning-tabset> 
+    </div>
+</template>

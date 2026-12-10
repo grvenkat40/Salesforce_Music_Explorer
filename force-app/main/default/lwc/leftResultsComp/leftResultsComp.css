@@ -1,0 +1,59 @@
+.rightResultsContainer {
+    margin: 0;
+    background-color: white;
+    padding: 10px;
+    height: 400px;
+    border-radius: 10px;
+}
+.rightResultsContainer > hr {
+    margin: 5px 0;
+}
+.resultsHeader{
+    display: flex;
+    flex-direction: row;
+    gap: 13px;
+    align-items: center;
+}
+.resultsHeader h1{
+    font-size: 18px;
+    font-weight: 600;
+}
+.resultsHeader p{
+    font-size: 15px;
+    font-weight: 550;
+}
+.resultsCards{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 0.75rem;
+    overflow-y: auto;
+    max-height: 320px;
+    scroll-behavior: smooth;
+}
+.trackCard {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: white;
+    border: 1px solid rgb(0, 0, 0, 0.3);
+    border-radius: 12px;
+    padding: 0px 0px;
+}
+.cover {
+    width: 6rem;
+    height:8rem ;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+}
+.trackInfo {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.trackInfo h3{
+    font-size: 15px;
+}
+.albumname{
+    color: rgb(0, 0, 0, 0.5);
+}

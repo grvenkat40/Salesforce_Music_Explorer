@@ -1,0 +1,13 @@
+<template>
+    <template lwc:if={embedUrl}>
+        <iframe
+            title="Spotify player"
+            src={embedUrl}
+            width="100%"
+            height="152"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture">
+        </iframe>
+    </template>
+
+    <p lwc:else>Select a track to open the player.</p>
+</template>

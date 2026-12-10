@@ -70,7 +70,7 @@ public with sharing class SpotifyService {
     }
 
     //3 - Get details of an Artists using artist ID
-    @AuraEnabled
+    @AuraEnabled(cacheable=true)
     public static SpotifyArtist getArtistDetails(String artistId){
         if(String.isBlank(artistId)){
             throw new AuraHandledException('Select an artist to view details.');
@@ -113,7 +113,7 @@ public with sharing class SpotifyService {
     }
 
     //5 - Get the details of album using the album ID
-    @AuraEnabled
+    @AuraEnabled(cacheable=true)
     public static SpotifyAlbum getAlbumDetails(String albumId, Integer trackOffset){
         if(String.isBlank(albumId)){
             throw new AuraHandledException('Select an album to view details.');

@@ -8,6 +8,8 @@ public with sharing class SpotifyTrack {
     @AuraEnabled public String imageUrl {get; set;}
     @AuraEnabled public String previewUrl {get; set;}
     @AuraEnabled public String spotifyUrl {get; set;}
+    @AuraEnabled public String artistId { get; set; }
+    @AuraEnabled public String albumId { get; set; }
 
     @AuraEnabled public Id favouriteId {get; set;}
     
@@ -30,6 +32,9 @@ public with sharing class SpotifyTrack {
             for(Object entry : artists){
                 Map<String, Object> artist = (Map<String, Object>) entry;
                 artistNames.add( (String) artist.get('name'));
+                if(track.artistId == null){
+                    track.artistId = (String) artist.get('id');
+                }
             }
         }
         track.artistName = String.join(artistNames, ',');
@@ -37,6 +42,9 @@ public with sharing class SpotifyTrack {
         Map<String, Object> album = (Map<String, Object>) item.get('album');
         if(album != null){
             track.albumName = (String) album.get('name');
+            if(track.albumId == null){
+                track.albumId = (String) album.get('id');
+            }
             List<Object> images = (List<Object>) album.get('images');
             if(images != null){
                 Map<String, Object> cover = (Map<String, Object>) images[0];

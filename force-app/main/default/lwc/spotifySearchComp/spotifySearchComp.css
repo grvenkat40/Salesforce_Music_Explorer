@@ -20,7 +20,7 @@
 }
 
 .btns lightning-button {
-    --slds-c-buttton-border-radius : 2px;
+    --slds-c-button-radius-border : 6px;
     --slds-c-button-color-background: #0176d3;
     --slds-c-button-color-background-hover: #014486;
     --slds-c-button-text-color: white;

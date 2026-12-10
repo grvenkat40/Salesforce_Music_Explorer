@@ -1,0 +1,17 @@
+.artistCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+    background-color: white;
+    overflow-wrap: anywhere;
+    max-height: 320px;
+}
+
+.artistPhoto {
+    width: 12rem;
+    height: 12rem;
+    border-radius: 50%;
+    object-fit: cover;
+}

@@ -1,0 +1,43 @@
+<template>
+    <!-- <section class="slds-box"> -->
+        <template lwc:if={artistId}>
+            <template lwc:if={wiredArtist.data}>
+                <article class="artistCard slds-box">
+                    <img lwc:if={wiredArtist.data.artistImgUrl}
+                        class="artistPhoto"
+                        src={wiredArtist.data.artistImgUrl}
+                        alt={wiredArtist.data.artistName} />
+
+                    <h3 class="slds-text-heading_medium">
+                        {wiredArtist.data.artistName}
+                    </h3>
+
+                    <p class="slds-text-body_small slds-text-color_weak">
+                        Artist ID: {wiredArtist.data.artistId}
+                    </p>
+
+                    <a lwc:if={wiredArtist.data.spotifyUrl}
+                    href={wiredArtist.data.spotifyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer">
+                        Open artist on Spotify ↗
+                    </a>
+                </article>
+            </template>
+
+            <template lwc:elseif={wiredArtist.error}>
+                <p class="slds-text-color_error">
+                    Could not load the artist details.
+                </p>
+            </template>
+
+            <template lwc:else>
+                <p>Loading artist details…</p>
+            </template>
+        </template>
+
+        <template lwc:else>
+            <p>Select a track to see its artist.</p>
+        </template>
+    <!-- </section> -->
+</template>

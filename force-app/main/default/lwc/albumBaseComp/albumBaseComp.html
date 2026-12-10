@@ -1,0 +1,59 @@
+<template>
+    <section aria-label="Album details">
+        <template lwc:if={albumId}>
+            <template lwc:if={wiredAlbum.data}>
+                <article class="albumCard slds-box">
+                    <img lwc:if={wiredAlbum.data.imageUrl}
+                         class="albumCover"
+                         src={wiredAlbum.data.imageUrl}
+                         alt={wiredAlbum.data.albumName} />
+
+                    <header>
+                        <h2 class="slds-text-heading_medium">
+                            {wiredAlbum.data.albumName}
+                        </h2>
+                        <p>{wiredAlbum.data.artistName}</p>
+                    </header>
+
+                    <div class="slds-text-body_small">
+                        <p lwc:if={wiredAlbum.data.releaseDate}>
+                            Released: {wiredAlbum.data.releaseDate}
+                        </p>
+                        <p>Total tracks: {wiredAlbum.data.totalTracks}</p>
+                    </div>
+
+                    <a lwc:if={wiredAlbum.data.spotifyUrl}
+                       href={wiredAlbum.data.spotifyUrl}
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Open album on Spotify ↗
+                    </a>
+
+                    <section lwc:if={wiredAlbum.data.tracks}
+                             class="slds-size_1-of-1 slds-text-align_left">
+                        <h3 class="slds-text-heading_small slds-m-bottom_x-small">
+                            Track list
+                        </h3>
+
+                        <ol lwc:if={wiredAlbum.data.tracks.length}
+                            class="slds-list_ordered">
+                            <template for:each={wiredAlbum.data.tracks}
+                                      for:item="track">
+                                <li key={track.spotifyTrackId}
+                                    class="slds-p-vertical_xx-small">
+                                    {track.trackName}
+                                </li>
+                            </template>
+                        </ol>
+                        <p lwc:else>No tracks returned.</p>
+                    </section>
+                </article>
+            </template>
+
+            <p lwc:elseif={wiredAlbum.error}>Could not load the album details.</p>
+            <p lwc:else>Loading album…</p>
+        </template>
+
+        <p lwc:else>Select a song to see its album.</p>
+    </section>
+</template>

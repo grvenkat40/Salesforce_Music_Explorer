@@ -1,21 +1,31 @@
 <template>
     <!-- TOP - Search Bar -->
     <div class="topSpotifySearch">
-        <c-spotify-search-comp></c-spotify-search-comp>
+        <c-spotify-search-comp onmusicsearch = {handleSearchDetials}></c-spotify-search-comp>
     </div>
 
     <div class="middleSpotifyResults">
-        <lightning-layout multiple-rows>
-            <lightning-layout-item size="7" padding="around-small" small-device-size="3" medium-device-size="6" large-device-size="7">
-                <div class="custom-box">Track Results</div>
+        <lightning-layout multiple-rows class="comps">
+            <lightning-layout-item size="6.9" padding="around-small" small-device-size="3" medium-device-size="6" large-device-size="6.9">
+                <template lwc:if={isLoading}>
+                    <div class="slds-is-relative slds-p-around_large">
+                        <lightning-spinner
+                            alternative-text="Searching Spotify"
+                            size="small">
+                        </lightning-spinner>
+                    </div>
+                </template>
+
+                <!-- <p aria-live="polite">{searchResultMsg}</p> -->
+                <c-left-results-comp search-text = {searchText} selected-type = {selectedType} tracks = {tracks} ontrackclick = {handleTrackClick}></c-left-results-comp>
             </lightning-layout-item>
-            <lightning-layout-item size="5" padding="around-small" small-device-size="3" medium-device-size="6" large-device-size="5">
-                <div class="custom-box">Artists / Albums</div>
+            <lightning-layout-item size="5.1" padding="around-small" small-device-size="3" medium-device-size="6" large-device-size="5.1">
+                <c-right-artist-album-comp artist-id = {artistId} album-id={albumId}></c-right-artist-album-comp>
             </lightning-layout-item>
         </lightning-layout>
     </div>
 
     <div class="buttomSongPlayer">
-        <h1>Song Playing....</h1>
+        <c-bottom-music-play-comp track={selectedTrack}></c-bottom-music-play-comp>
     </div>
 </template>
