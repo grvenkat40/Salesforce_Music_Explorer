@@ -95,3 +95,35 @@
     --slds-c-button-text-color-hover: #12372A;
 
 }
+.emptyResults{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+    text-align: center;
+    background-color: #f8fafc;
+    border: 2px dashed #d1d5db;
+    border-radius: 16px;
+    margin: 15px;
+}
+.emptyResults lightning-icon {
+    background-color: #e6f9ed;
+    padding: 20px;
+    border-radius: 50%;
+    margin-bottom: 18px;
+}
+
+.emptyResults h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.emptyResults p {
+    font-size: 14px;
+    color: #64748b;
+    line-height: 1.6;
+    max-width: 300px;
+}

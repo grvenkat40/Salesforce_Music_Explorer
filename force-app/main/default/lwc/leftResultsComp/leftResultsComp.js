@@ -7,6 +7,10 @@ export default class RightResultsComp extends LightningElement {
     @api favourites = [];
     @api favBusy = false;
 
+    get hasTracks(){
+        return this.cardWithFavourite?.length > 0;
+    }
+
     //This getter methonds helps us to get the tracks for the HTML element.
     get trackCards(){
         return this.tracks.map(track =>{

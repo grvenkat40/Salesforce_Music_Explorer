@@ -2,7 +2,23 @@
     display: block;
     min-width: 0;
 } */
-
+.albumPlaceholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 180px;
+    padding: 24px;
+    margin: 12px 0;
+    background-color: #f8fafc;
+    border: 2px dashed #d1d5db;
+    border-radius: 14px;
+    color: #64748b;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: center;
+    letter-spacing: 0.3px;
+    line-height: 1.6;
+}
 .albumCard {
     display: flex;
     flex-direction: column;
