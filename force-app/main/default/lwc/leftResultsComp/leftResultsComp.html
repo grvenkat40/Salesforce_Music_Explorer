@@ -2,11 +2,11 @@
     <div class="rightResultsContainer">
         <div class="resultsHeader">
             <h1>Track Results</h1> 
-            <p>1 - 10</p>
+            <!-- <p>1 - 10</p> -->
         </div><hr><br>
         <div class="resultsCards">
-            <template for:each={trackCards} for:item="track">
-                <article key = {track.spotifyTrackId} class="trackCard" onclick={handleTrackClick} data-track={track.spotifyTrackId} data-artist = {track.artistId} data-album = {track.albumId}>
+            <template for:each={cardWithFavourite} for:item="track">
+                <article key = {track.spotifyTrackId} class={track.cardClass} title={track.trackName} >
                     <template if:true={track.imageUrl}>
                         <img class="cover" src={track.imageUrl}  alt="" loading="lazy">
                     </template>
@@ -16,6 +16,11 @@
                         <!-- <p>{track.imageUrl}</p> -->
                         <p class="albumname">{track.albumName}</p>
                         <p lwc:if={track.durationLabel} class="time">{track.durationLabel}</p>
+                        <!-- <hr> -->
+                        <div class="favButton">
+                            <lightning-button variant={track.favouriteVariant} label={track.favouriteLabel} data-id = {track.spotifyTrackId} onclick={handleFavouriteClick} disabled={favBusy} ></lightning-button>
+                            <lightning-button class="viewBtn" label="View" onclick={handleTrackClick} data-track={track.spotifyTrackId} data-artist = {track.artistId} data-album = {track.albumId}></lightning-button>
+                        </div>
                     </div>
                 </article>
             </template>

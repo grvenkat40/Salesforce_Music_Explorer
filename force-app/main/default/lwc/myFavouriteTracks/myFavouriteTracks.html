@@ -1,0 +1,39 @@
+<template>
+    <section class="favourites-panel" aria-label="My Favourites">
+        <template lwc:if={wiredFavourites}>
+            <p lwc:if={wiredFavourites.error} class="error-message" role="alert">
+                Could not load your favourite tracks.
+            </p>
+            <ul lwc:elseif={favourites.length} class="track-grid">
+                <template for:each={favourites} for:item="track">
+                    <li key={track.favouriteId} class="track-card" title={track.trackName}>
+                        <div class="track-cover">
+                            <img lwc:if={track.imageUrl}
+                                 src={track.imageUrl}
+                                 alt=""
+                                 loading="lazy">
+                            <span lwc:else aria-hidden="true">♫</span>
+                        </div>
+                        <div class="track-info">
+                            <h3 class="track-title">
+                                {track.trackName}
+                            </h3>
+                            <p class="track-artist">{track.artistName}</p>
+                            <p class="track-album">{track.albumName}</p>
+                        </div>
+                        <div class="btns">
+                            <lightning-button variant="warning" label="Remove" data-favid={track.favouriteId} data-name={track.trackName} disabled={isRemoving} onclick={handleRemove} ></lightning-button>
+                            <lightning-button class="viewBtn" label="View" data-id={track.spotifyTrackId} onclick={handleViewClick}></lightning-button>
+                        </div>
+                    </li>
+                </template>
+            </ul>
+
+            <p lwc:elseif={wiredFavourites.data} class="empty-message">
+                You haven’t saved any tracks yet. Open Explore and select
+                ☆ Favourite on a track.
+            </p>
+        </template>
+    </section><br>
+    <c-bottom-music-play-comp selected-track-id = {selectedTrackId}></c-bottom-music-play-comp>
+</template>

@@ -1,0 +1,105 @@
+.favourites-panel {
+    padding: 1rem;
+    background: #f1f6fa;
+    border: 1px solid #d6e1eb;
+    border-radius: 12px;
+    overflow: auto;
+    max-height: 320px;
+}
+.track-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.track-card {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.875rem;
+    background: #ffffff;
+    border: 1px solid #cfdce7;
+    border-radius: 10px;
+}
+
+.track-cover {
+    display: grid;
+    place-items: center;
+    flex: 0 0 76px;
+    height: 76px;
+    overflow: hidden;
+    background: #e8f0f7;
+    color: #526779;
+    border-radius: 6px;
+    font-size: 1.5rem;
+}
+
+.track-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.track-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.track-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.track-artist,
+.track-album {
+    margin: 0.25rem 0 0;
+    line-height: 1.4;
+}
+
+.track-artist {
+    color: #334e68;
+    font-size: 0.875rem;
+}
+
+.track-album {
+    color: #526779;
+    font-size: 0.8125rem;
+}
+
+.empty-message,
+.error-message {
+    margin: 0;
+    padding: 1rem;
+    background: #ffffff;
+    border-radius: 8px;
+}
+
+.error-message {
+    color: #a12622;
+}
+
+@media (max-width: 700px) {
+    .track-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.btns{
+    margin-left: auto;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+.viewBtn{
+    --slds-c-button-neutral-color-background: #77E1BE;
+    --slds-c-button-neutral-color-border: #77E1BE;
+    --slds-c-button-text-color: #12372A;
+
+    --slds-c-button-neutral-color-background-hover: #4DD4A6;
+    --slds-c-button-neutral-color-border-hover: #4DD4A6;
+    --slds-c-button-text-color-hover: #12372A;
+}
