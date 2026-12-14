@@ -3,17 +3,37 @@ import { LightningElement, api } from 'lwc';
 export default class RightResultsComp extends LightningElement {
     @api searchText;
     @api selectedType;
-    @api tracks = [];
+    @api results = [];
     @api favourites = [];
     @api favBusy = false;
 
-    get hasTracks(){
-        return this.cardWithFavourite?.length > 0;
+    @api pageNumber = 1;
+    @api hasNext = false;
+    @api hasPrev = false;
+    @api resultRange ='';
+    @api isLoading = false;
+
+    get hasResults(){
+        return this.results?.length > 0;
+    }
+
+    get isArtistSearch() {
+        return this.selectedType === 'artist';
+    }
+
+    get isAlbumSearch() {
+        return this.selectedType === 'album';
+    }                
+    
+    get resultsHeading() {
+        if (this.isArtistSearch) return 'Artist Results';
+        if (this.isAlbumSearch) return 'Album Results';
+        return 'Track Results';
     }
 
     //This getter methonds helps us to get the tracks for the HTML element.
     get trackCards(){
-        return this.tracks.map(track =>{
+        return this.results.map(track =>{
             let durationLabel = '';
             if(track.durationMs != null){
                 const seconds = Math.floor(track.durationMs / 1000);
@@ -59,6 +79,16 @@ export default class RightResultsComp extends LightningElement {
         );
     }
 
+    handleArtistClick(event){
+        this.artistId = event.currentTarget.dataset.artist;
+        // alert(this.artistId);
+        this.dispatchEvent(
+            new CustomEvent('artistsclick', {
+                detail : {'artistId' : artistId}
+            })
+        );
+    }
+
     // This function will be responsible for handle favourite track
     
     handleFavouriteClick(event){
@@ -70,6 +100,36 @@ export default class RightResultsComp extends LightningElement {
             new CustomEvent('favouritetoggle', {detail : trackId})
         );
 
+    }
+
+    //This code will be responsible for pagination.
+    get previousDisabled(){
+        return this.isLoading || this.pageNumber <= 1;
+    }
+
+    get nextDisabled(){
+        return this.isLoading || !this.hasNext;
+    }
+
+    handlePageClick(event){
+        const dir = event.currentTarget.dataset.direction;
+        const reqPage = dir == 'next' ? this.pageNumber + 1 : this.pageNumber - 1;
+        this.dispatchEvent(
+            new CustomEvent('pagechange', {detail : reqPage})
+        );
+    }
+    handleAlbumClick(event){
+        const albumId = event.currentTarget.dataset.album;
+        const artistId = event.currentTarget.dataset.artist;
+        // alert(artistId);
+        this.dispatchEvent(
+            new CustomEvent('albumclick', {
+                detail : {
+                    'album' : albumId,
+                    'artist' : artistId 
+                }
+            })
+        );
     }
 
 }

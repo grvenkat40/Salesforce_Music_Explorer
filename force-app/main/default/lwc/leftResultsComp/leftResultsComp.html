@@ -1,31 +1,76 @@
 <template>
     <div class="rightResultsContainer">
-        <template lwc:if={hasTracks}>
+        <template lwc:if={hasResults}>
             <div class="resultsHeader">
-                <h1>Track Results</h1> 
+                <h1>{resultsHeading}</h1> 
                 <!-- <p>1 - 10</p> -->
             </div><hr><br>
             <div class="resultsCards">
-                <template for:each={cardWithFavourite} for:item="track">
-                    <article key = {track.spotifyTrackId} class={track.cardClass} title={track.trackName} >
-                        <template if:true={track.imageUrl}>
-                            <img class="cover" src={track.imageUrl}  alt="" loading="lazy">
+                <template lwc:if={isArtistSearch}>
+                    <div class="artistCards">
+                        <template for:each={results} for:item="artist">
+                            <article key={artist.artistId} class="artistCard" onclick={handleArtistClick} data-artist={artist.artistId}>
+                                <div class="artistPortrait">
+                                    <img lwc:if={artist.artistImgUrl} class="artistImage" src={artist.artistImgUrl} alt="" loading="lazy" >
+                                    <span lwc:else class="artistPlaceholder" aria-hidden="true">♫</span>
+                                </div>
+                                <h3 class="artistName">{artist.artistName}</h3>
+                            </article>
                         </template>
-                        <div class="trackInfo">
-                            <h3>{track.trackName}</h3>
-                            <p>{track.artistName}</p>
-                            <!-- <p>{track.imageUrl}</p> -->
-                            <p class="albumname">{track.albumName}</p>
-                            <p lwc:if={track.durationLabel} class="time">{track.durationLabel}</p>
-                            <!-- <hr> -->
-                            <div class="favButton">
-                                <lightning-button variant={track.favouriteVariant} label={track.favouriteLabel} data-id = {track.spotifyTrackId} onclick={handleFavouriteClick} disabled={favBusy} ></lightning-button>
-                                <lightning-button class="viewBtn" label="View" onclick={handleTrackClick} data-track={track.spotifyTrackId} data-artist = {track.artistId} data-album = {track.albumId}></lightning-button>
-                            </div>
-                        </div>
-                    </article>
+                    </div>
                 </template>
+
+                <template lwc:elseif={isAlbumSearch}>
+                    <div class="albumCards">
+                        <template for:each={results} for:item="album">
+                            <article key={album.albumId} class="albumCard">
+                                <template if:true={album.imageUrl}>
+                                    <img class="albumCover" src={album.imageUrl}  alt="" loading="lazy">
+                                </template>
+                                <div class="albumInfo">
+                                    <h3>{album.albumName}</h3>
+                                    <p>{album.artistName}</p>
+                                    <!-- <p lwc:if={album.releaseDate} class="albumname">Released {album.releaseDate}</p> -->
+                                    <div class="bottomLine">
+                                        <p lwc:if={album.totalTracks} class="time">Tracks: {album.totalTracks}</p>
+                                        <lightning-button variant="base"  label="View"  onclick={handleAlbumClick} data-album={album.albumId} data-artist={album.artistId} ></lightning-button>
+                                    </div>
+                                        <!-- <a lwc:if={album.spotifyUrl} href={album.spotifyUrl} target="_blank" rel="noopener noreferrer">
+                                        Open album in Spotify ↗
+                                    </a> -->
+                                </div>
+                            </article>
+                        </template>
+                    </div>
+                </template>
+
+                <template lwc:else>
+                    <template for:each={cardWithFavourite} for:item="track">
+                        <article key = {track.spotifyTrackId} class={track.cardClass} title={track.trackName} >
+                            <template if:true={track.imageUrl}>
+                                <img class="cover" src={track.imageUrl}  alt="" loading="lazy">
+                            </template>
+                            <div class="trackInfo">
+                                <h3>{track.trackName}</h3>
+                                <p>{track.artistName}</p>
+                                <!-- <p>{track.imageUrl}</p> -->
+                                <p class="albumname">{track.albumName}</p>
+                                <p lwc:if={track.durationLabel} class="time">{track.durationLabel}</p>
+                                <!-- <hr> -->
+                                <div class="favButton">
+                                    <lightning-button variant={track.favouriteVariant} label={track.favouriteLabel} data-id = {track.spotifyTrackId} onclick={handleFavouriteClick} disabled={favBusy} ></lightning-button>
+                                    <lightning-button class="viewBtn" label="View" onclick={handleTrackClick} data-track={track.spotifyTrackId} data-artist = {track.artistId} data-album = {track.albumId}></lightning-button>
+                                </div>
+                            </div>
+                        </article>
+                    </template>
+                </template>                                                  
             </div>
+            <div class="btns">
+                <lightning-button variant="base" label="Previous" data-direction = "previous" onclick={handlePageClick} disabled={previousDisabled} ></lightning-button>
+                <Span>{resultRange}</Span>
+                <lightning-button variant="base" label="Next" data-direction="next" onclick={handlePageClick} disabled={nextDisabled} ></lightning-button>
+            </div>  
         </template>
         <template lwc:else>
             <div class="emptyResults">

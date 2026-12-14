@@ -2,6 +2,7 @@ public with sharing class SpotifyAlbum {
     @AuraEnabled public String albumId {get; set;}
     @AuraEnabled public String albumName {get; set;}
     @AuraEnabled public String artistName {get; set;}
+    @AuraEnabled public String artistId {get; set;}
     @AuraEnabled public String imageUrl {get; set;}
     @AuraEnabled public String releaseDate {get; set;}
     @AuraEnabled public String spotifyUrl {get; set;}
@@ -19,6 +20,9 @@ public with sharing class SpotifyAlbum {
             for(Object art : artists){
                 Map<String, Object> artist = (Map<String, Object>) art;
                 names.add((String) artist.get('name'));
+                if(album.artistId == null){
+                    album.artistId = (String) artist.get('id');
+                }
             }
         }
         album.artistName = String.join(names, ',');

@@ -2,7 +2,7 @@ public with sharing class SpotifyService {
 
     private static final Integer PAGE_SIZE = 10;
     
-    //This Aura method enables pagination in Music Explorer by request Spotify for next Page track cards and display it in the UI.
+    //This Aura method enables pagination in Music Explorer by requesting Spotify for next Page track cards and display it in the UI.
     //1
     @AuraEnabled
     public static SpotifyTrackPage searchTracks(String searchText, Integer pageNumber){

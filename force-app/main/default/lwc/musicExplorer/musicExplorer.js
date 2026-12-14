@@ -5,6 +5,8 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import saveFavouriteTrack from '@salesforce/apex/SpotifyService.saveFavouriteTrack';
 import getFavourites from '@salesforce/apex/SpotifyService.getFavourites';
 import removeFavourite from '@salesforce/apex/SpotifyService.removeFavourite';
+import searchArtist from '@salesforce/apex/SpotifyService.searchArtist';
+import searchAlbum from '@salesforce/apex/SpotifyService.searchAlbum';
 
 
 export default class MusicExplorer extends LightningElement {
@@ -12,42 +14,102 @@ export default class MusicExplorer extends LightningElement {
     // This block will responsible to handle the Custom Event dispatched from the Child Comp (SearctComp).
     searchText;
     selectedType;
+    searchRequestId = 0;
+
+    results = [];
+
+    get tracks(){
+        return this.selectedType === 'track' ? this.results : [];
+    }
+
     handleSearchDetials(event){
         console.log('Search Recieved : ', this.searchText);
         this.searchText = event.detail.searchText;
         this.selectedType = event.detail.searchType;
 
-        if(this.selectedType === 'track'){
-            this.loadTrackResults(this.searchText);
-        }
+        this.activeTrackQuery = this.searchText;
+        this.pageNumber = 1;
+        this.hasNext = false;
+        this.results = [];
+
+
+        this.loadSearchResults(1);
     }
 
     // Below code will handle retrieving Music tracks from the Apex Spotify
-    tracks = [];
+    // tracks = [];
     isLoading = false;
     searchResultMsg = '';
+
+
+    pageNumber = 1;
+    hasNext = false;
+    activeTrackQuery = '';
     
-    async loadTrackResults(query){
-        const userTxt = query.trim();
+    // The left component sends the requested page number in event.detail.
+    handlePageChange(event){
+        const requestedPage = event.detail;
+        if (this.isLoading || !this.activeTrackQuery) return;
+
+        const canGoBack = this.pageNumber > 1 && requestedPage === this.pageNumber - 1;
+        const canGoNext = this.hasNext && requestedPage === this.pageNumber + 1;
+        
+        if (canGoBack || canGoNext) {
+            this.loadSearchResults(requestedPage);
+        }
+    }
+
+    async loadSearchResults(requestedPage){
+        const userTxt = this.searchText.trim();
+        const type = this.selectedType;
         if(!userTxt || this.isLoading) return;
 
+        const requestId = ++this.searchRequestId;
         this.isLoading = true;
-        this.tracks = [];
+        // this.tracks = [];
         this.searchResultMsg = '';
         
 
         try{
-            const page = await searchTracks({searchText : userTxt, pageNumber : 1});
-            this.tracks = page.cards;
-            this.searchResultMsg = this.tracks.length ? `${this.tracks.length} tracks returned` : 'No tracks found. try another name.';
+            let page;
+            let items;
+            if(type === 'track'){
+                page = await searchTracks({searchText : userTxt, pageNumber : requestedPage});
+                items = page.cards;
+            }else if(type == 'artist'){
+                page = await searchArtist({artistText : userTxt, pageNumber : requestedPage});
+                items = page.artists;
+            }else if(type === 'album'){
+                page = await searchAlbum({albumText : userTxt, pageNumber : requestedPage});
+                items = page.albums;
+            }else{
+                this.searchResultMsg = 'Choose Track, Artist, or Album.';
+                return;
+            }
+            
+            // A newer search may have started while Apex was responding.
+            if (requestId !== this.searchRequestId) return;
+
+            this.results = items;
+            this.pageNumber = requestedPage;
+            this.hasNext = page.hasNext;
+            this.searchResultMsg = this.results.length ? `${this.results.length} results returned` : 'No results found. try another name.';
         }catch(error){
             console.error('Spotify search failed:', error.body?.message ?? error.message, error);
             this.searchResultMsg = error.body?.message || 'Could not search Spotify.';
         }finally{
-            this.isLoading = false;
+            if (requestId === this.searchRequestId) {
+                this.isLoading = false;
+            }
         }
-        
+    }
 
+    get resultRange(){
+        if(!this.results.length) return;
+        const pageSize = 10;
+        const first = (this.pageNumber - 1) * pageSize + 1;
+        const last = first + this.results.length - 1;
+        return `${first} – ${last}`;
     }
 
     //This function will handle track click and pass the id's of artist and album to the right comp.c/albumBaseComp.
@@ -60,19 +122,32 @@ export default class MusicExplorer extends LightningElement {
         this.albumId = event.detail.albumId;
         this.trackId = event.detail.trackId;
         // alert(`from Parent Artist : ${this.artistId}, Album : ${this.albumId} track ID : ${this.trackId}`);
-        this.selectedTrack = this.tracks.find(
+        this.selectedTrack = this.results.find(
             track => track.spotifyTrackId === this.trackId
         );
     }
 
-    // Here we are handling Favourite tracks save, remove and get Favourite tracks.
+    //This fuction will be responsible for passing the selected album and artist Id to the sibling component.
+    // selectedAlbum;
+    // selectedAlbumArtist;
+    handleAlbumClick(event){
+        this.albumId = event.detail.album;
+        this.artistId = event.detail.artist;
+    }
+
+    handleArtistClick(event){
+        this.artistId = event.detail.artistId;
+        alert(this.artistId);
+    }
+
+    // Here we are handling Favourite results save, remove and get Favourite results.
     favourites = [];
     favouritesWired;
     favouritesError = '';
     favouriteMessage = '';
     isUpdatingFavourite = false;
 
-    //This function is mainly for saving and removing the favourite tracks from the list.
+    //This function is mainly for saving and removing the favourite results from the list.
     async handleFavouriteToggle(event){
         const trackId = event.detail;
         if (!trackId || this.isUpdatingFavourite) return;
@@ -92,7 +167,7 @@ export default class MusicExplorer extends LightningElement {
                 this.showToast('Removed', this.favouriteMessage, 'warning');
 
             }else{
-                const track = this.tracks.find(
+                const track = this.results.find(
                     item => item.spotifyTrackId === trackId
                 );
                 if(!track){
@@ -125,16 +200,16 @@ export default class MusicExplorer extends LightningElement {
         }
     }
 
-    // get isSelectedTrackSaved(){
+    // get isSelectedresultsaved(){
     //     return this.favourites.some(fav => fav.spotifyTrackId == this.selectedTrack?.spotifyTrackId);
     // }
 
     // get saveButtonLabel(){
-    //     return this.isSelectedTrackSaved ? 'In My Favourites' : 'Add to Favourites';
+    //     return this.isSelectedresultsaved ? 'In My Favourites' : 'Add to Favourites';
     // }
 
     // get saveButtonDisabled() {
-    //     return !this.selectedTrack || this.isSelectedTrackSaved || this.isUpdatingFavourite;
+    //     return !this.selectedTrack || this.isSelectedresultsaved || this.isUpdatingFavourite;
     // }
 
     // THis async JS function will handle favourite track saveing.
@@ -155,8 +230,6 @@ export default class MusicExplorer extends LightningElement {
             this.isUpdatingFavourite = false;
         }
     }
-
-
 
     //This fucntion is responsible for removing selected track from the favourite list if it is existed.
     // async handleRemoveFavourite(event){
