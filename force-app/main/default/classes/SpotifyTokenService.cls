@@ -43,9 +43,9 @@ public with sharing class SpotifyTokenService {
         }
 
 
-        Integer tt1 = Math.min(token.expires_in, 172800);
-        if(tt1 >= 300){
-            Cache.Org.put(CACHE_KEY, token.access_token, tt1, Cache.Visibility.NAMESPACE, true);
+        Integer ttlSeconds = Math.min(token.expires_in, 172800);
+        if(ttlSeconds >= 300){
+            Cache.Org.put(CACHE_KEY, token.access_token, ttlSeconds, Cache.Visibility.NAMESPACE, true);
         }
 
         return token.access_token;

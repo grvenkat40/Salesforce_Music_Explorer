@@ -302,6 +302,7 @@ public with sharing class SpotifyService {
         }
     }
 
+    //This method will be responsible for handling Endpoint and returns response.
     private static HttpResponse sendSpotifyGet(String apiEndPoint){
         HttpRequest request = new HttpRequest();
         request.setEndpoint(apiEndPoint);

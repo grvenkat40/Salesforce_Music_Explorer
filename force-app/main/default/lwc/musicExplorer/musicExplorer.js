@@ -137,7 +137,7 @@ export default class MusicExplorer extends LightningElement {
 
     handleArtistClick(event){
         this.artistId = event.detail.artistId;
-        alert(this.artistId);
+        // alert(this.artistId);
     }
 
     // Here we are handling Favourite results save, remove and get Favourite results.

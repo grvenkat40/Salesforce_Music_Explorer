@@ -84,7 +84,7 @@ export default class RightResultsComp extends LightningElement {
         // alert(this.artistId);
         this.dispatchEvent(
             new CustomEvent('artistsclick', {
-                detail : {'artistId' : artistId}
+                detail : {'artistId' : this.artistId}
             })
         );
     }
