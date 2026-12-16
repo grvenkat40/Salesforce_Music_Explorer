@@ -81,6 +81,29 @@ public with sharing class SpotifyService {
         return SpotifyArtist.fromSpotityArtist(artist);
     }
 
+    //this function will retrieve album details for a specific aritst.
+    @AuraEnabled(cacheable=true)
+    public static SpotifyAlbumPage getArtistsAlbumList(String artistId){
+        if(String.isEmpty(artistId)){
+            throw new AuraHandledException('Select artist to view albums list');
+        }
+        String endPoint = 'callout:Spotify_API/v1/artists/' + EncodingUtil.urlEncode(artistId, 'UTF-8') + '/albums?market=IN&limit=10';
+        HttpResponse res = sendSpotifyGet(endPoint);
+        Map<String, Object> body = (Map<String, Object>) JSON.deserializeUntyped(res.getBody());
+        List<Object> items = (List<Object>) body.get('items');
+        
+        SpotifyAlbumPage results = new SpotifyAlbumPage();
+        results.albums = new List<SpotifyAlbum>(); 
+        results.hasNext = body.get('next') != null;
+        if(items != null){
+            for(Object item : items){
+                Map<String, Object> album = (Map<String, Object>) item;
+                results.albums.add(SpotifyAlbum.formSpotifyAlbum(album));
+            }
+        }
+        return results;
+    }
+
     //4 - Provide list of albums when user search for type = albums
     @AuraEnabled
     public static SpotifyAlbumPage searchAlbum(String albumText, Integer pageNumber){

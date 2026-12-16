@@ -8,8 +8,8 @@
             <div class="resultsCards">
                 <template lwc:if={isArtistSearch}>
                     <div class="artistCards">
-                        <template for:each={results} for:item="artist">
-                            <article key={artist.artistId} class="artistCard" onclick={handleArtistClick} data-artist={artist.artistId}>
+                        <template for:each={artistCards} for:item="artist">
+                            <article key={artist.artistId} class={artist.cardClass} onclick={handleArtistClick} data-artist={artist.artistId}>
                                 <div class="artistPortrait">
                                     <img lwc:if={artist.artistImgUrl} class="artistImage" src={artist.artistImgUrl} alt="" loading="lazy" >
                                     <span lwc:else class="artistPlaceholder" aria-hidden="true">♫</span>
@@ -22,8 +22,8 @@
 
                 <template lwc:elseif={isAlbumSearch}>
                     <div class="albumCards">
-                        <template for:each={results} for:item="album">
-                            <article key={album.albumId} class="albumCard">
+                        <template for:each={albumCards} for:item="album">
+                            <article key={album.albumId} class={album.cardClass}>
                                 <template if:true={album.imageUrl}>
                                     <img class="albumCover" src={album.imageUrl}  alt="" loading="lazy">
                                 </template>

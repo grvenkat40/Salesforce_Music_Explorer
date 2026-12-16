@@ -1,6 +1,7 @@
 <template>
     <section aria-label="Album details">
         <template lwc:if={albumId}>
+            <!-- <p>Artist Id {artistId}</p> -->
             <template lwc:if={wiredAlbum.data}>
                 <article class="albumCard slds-box">
                     <img lwc:if={wiredAlbum.data.imageUrl}
@@ -54,6 +55,30 @@
             <p lwc:else>Loading album…</p>
         </template>
 
-        <p lwc:else class="albumPlaceholder">Select a song to see its album.</p>
+        <template lwc:elseif={albumLists}>
+            <div class="album-Wrapper slds-box">
+                <template if:true={albumLists.albums.length}>
+                    <div class="album-list">
+                        <template for:each={albumLists.albums} for:item="album">
+                            <div key={album.albumId} class="albumListCard">
+                                <img src={album.imageUrl} class="album-cover" alt={album.albumName} loading="lazy">
+                                <div class="album-details">
+                                    <p class="album-name" title={album.albumName}>{album.albumName}</p>
+                                    <p class="album-artist">{album.artistName}</p>
+                                    <p class="album-meta">
+                                        <span lwc:if={album.releaseDate}>{album.releaseDate}</span>
+                                        <span lwc:if={album.totalTracks}> • {album.totalTracks} tracks</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+                <p if:false={albumLists.albums.length}>Loading album List…</p>
+            </div>
+        </template>
+        <template lwc:else >
+            <p class="albumPlaceholder">Select a song to see its album.</p>
+        </template>
     </section>
 </template>

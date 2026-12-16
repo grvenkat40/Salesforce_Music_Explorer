@@ -137,6 +137,7 @@ export default class MusicExplorer extends LightningElement {
 
     handleArtistClick(event){
         this.artistId = event.detail.artistId;
+        this.albumId = event.detail.albumId;
         // alert(this.artistId);
     }
 

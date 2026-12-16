@@ -19,7 +19,7 @@
 
                     <!-- <p aria-live="polite">{searchResultMsg}</p> -->
                     <c-left-results-comp search-text = {searchText} selected-type = {selectedType} results = {results} ontrackclick = {handleTrackClick} is-loading = {isLoading} onfavouritetoggle={handleFavouriteToggle} favourites = {favourites} fav-busy = {isUpdatingFavourite} onpagechange = {handlePageChange} result-range = {resultRange} has-next={hasNext} page-number={pageNumber} onalbumclick={handleAlbumClick} onartistsclick={handleArtistClick} ></c-left-results-comp>
-                    <p class="slds-m-top_small" role="status">{favouriteMessage}</p>
+                    <!-- <p class="slds-m-top_small" role="status">{favouriteMessage}</p> -->
                 </lightning-layout-item>
                 <lightning-layout-item size="5.1" padding="around-small" small-device-size="3" medium-device-size="6" large-device-size="5.1">
                     <c-right-artist-album-comp artist-id = {artistId} album-id={albumId} ></c-right-artist-album-comp>

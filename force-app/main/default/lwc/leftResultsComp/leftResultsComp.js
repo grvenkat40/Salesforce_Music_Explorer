@@ -63,6 +63,22 @@ export default class RightResultsComp extends LightningElement {
         });
     }
 
+    selectedArtist;
+    get artistCards(){
+        return this.results.map(artist => ({
+            ...artist,
+            cardClass : artist.artistId === this.selectedArtist ? 'artistCard selectedCard' : 'artistCard'
+        }));
+    }
+
+    selectedAlbum;
+    get albumCards(){
+        return this.results.map(album => ({
+            ...album,
+            cardClass : album.albumId === this.selectedAlbum ? 'albumCard selectedCard' : 'albumCard'
+        }));
+    }
+
     selectedTrack;
     // This fuction will be responsible for handle track track play button click
     handleTrackClick(event){
@@ -80,11 +96,28 @@ export default class RightResultsComp extends LightningElement {
     }
 
     handleArtistClick(event){
-        this.artistId = event.currentTarget.dataset.artist;
+        const artistId = event.currentTarget.dataset.artist;
+        this.selectedArtist = artistId;
+        const albumId = null;
         // alert(this.artistId);
         this.dispatchEvent(
             new CustomEvent('artistsclick', {
-                detail : {'artistId' : this.artistId}
+                detail : {'artistId' : artistId, 'albumId' : albumId}
+            })
+        );
+    }
+
+    handleAlbumClick(event){
+        const albumId = event.currentTarget.dataset.album;
+        this.selectedAlbum = albumId;
+        const artistId = event.currentTarget.dataset.artist;
+        // alert(artistId);
+        this.dispatchEvent(
+            new CustomEvent('albumclick', {
+                detail : {
+                    'album' : albumId,
+                    'artist' : artistId 
+                }
             })
         );
     }
@@ -116,19 +149,6 @@ export default class RightResultsComp extends LightningElement {
         const reqPage = dir == 'next' ? this.pageNumber + 1 : this.pageNumber - 1;
         this.dispatchEvent(
             new CustomEvent('pagechange', {detail : reqPage})
-        );
-    }
-    handleAlbumClick(event){
-        const albumId = event.currentTarget.dataset.album;
-        const artistId = event.currentTarget.dataset.artist;
-        // alert(artistId);
-        this.dispatchEvent(
-            new CustomEvent('albumclick', {
-                detail : {
-                    'album' : albumId,
-                    'artist' : artistId 
-                }
-            })
         );
     }
 

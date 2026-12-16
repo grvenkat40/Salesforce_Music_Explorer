@@ -45,7 +45,9 @@
     background-color: #f3f4f6;
 }
 
-.trackCard.selectedCard {
+.trackCard.selectedCard,
+.artistCard.selectedCard,
+.albumCard.selectedCard  {
     background-color: #e9e6f7;
     border-color: #611db9;
     box-shadow: 0 0 10px rgba(76, 29, 185, 0.3);
