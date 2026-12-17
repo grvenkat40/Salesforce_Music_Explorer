@@ -4,6 +4,9 @@ Music Explorer is a Salesforce app I built to understand how Lightning Web Compo
 
 I started this project with one small goal: search for **Get Lucky** from Execute Anonymous and get the track name back. Once that worked, I used the same Apex service to display the results as cards in an LWC. Building it in that order helped me debug each part separately. When an album cover was missing, for example, I could check the Spotify response, then the Apex wrapper, and finally the value the component received.
 
+## Quick Video cap for your Understanding.
+https://drive.google.com/file/d/1v3jhyLlxDBMOptvnOt2VCEAepXN5alsT/view?usp=drive_link
+
 ## What you can do in the app
 
 | Feature | How it works |
